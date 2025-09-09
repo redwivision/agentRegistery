@@ -48,42 +48,51 @@ const intrep = (str) => {
 }
 console.log(intrep('qwed'))
 */
-let agents = []
+let agents = [];
 
-function recruit(name, rank, res) {
-    let agent = {
-        name: name,
-        rank: rank,
-        res: res, 
-        loyalty: true
-    };
-    agents.push(agent);
-    console.log(name, "has been recruited")
-}
 function evaluate(agent) {
     if (agent.res > 200) {
-        return "Elite"
-    }
-    else if (agent.res > 100) {
-        return "reliable"
-    }
-    else {
-        return "Expandable"
+        return 'Elite';
+    } else if (agent.res > 100) {
+        return 'Reliable';
+    } else {
+        return 'Novice';
     }
 }
-const totalres = function() {
-    let sum = 0
-    for (let i = 0; i < agents.length; i++) {
-        sum += agents[i].res
-    }
-    return sum
+
+function recruit(name, res) {
+    let agent = {
+        name: name,
+        res: res,
+        loyalty: true
+    };
+    agent.rank = evaluate(agent);
+    agents.push(agent);
+    console.log(name, "has been recruited");
 }
 
 const report = (agent) => {
-    return "name: " + agent.name + " rank: " + agent.rank + " evaluation: " + evaluate(agent)
+    return "name: " + agent.name + " rank: " + agent.rank + " evaluation: " + agent.rank;
 }
-recruit('sami', null, 150)
-for (let i = 0; i < agents.length; i++) {
-    console.log(report(agents[i]));
-}
-console.log("total resources: " + totalres())
+
+recruit('sami', 150);
+recruit('ma', 200);
+recruit('pops', 250);
+
+agents.forEach(agent => console.log(report(agent)));
+
+const totalres = agents.reduce((sum, agent) => sum + agent.res, 0);
+console.log(`total resources: ${totalres}`);
+
+let grouped = new Map();
+agents.forEach(agent => {
+    if (!grouped.has(agent.rank)) {
+        grouped.set(agent.rank, []);
+    }
+    grouped.get(agent.rank).push(agent.name);
+});
+console.log(grouped);
+let Reliableagents = agents.filter(agent => agent.res > 100);
+console.log("Who i can work with ", Reliableagents)
+let accessibleAgents = agents.map(agent => agent.name)
+console.log(accessibleAgents)
